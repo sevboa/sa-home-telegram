@@ -5,11 +5,11 @@ from collections.abc import Sequence
 
 from aiogram import F, Router
 from aiogram.types import Message
+from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_node.proto.wire import node_address
 
 from sa_home_telegram import nodeview, statusview
 from sa_home_telegram.middlewares import DENIED_TEXT, extract_command
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.subs import Subscription
 
 _VALID_COMMAND = re.compile(r"^[a-z0-9_]+$")

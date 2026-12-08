@@ -7,6 +7,7 @@ from typing import Any
 from aiogram.types import InlineKeyboardMarkup
 from sa_home_node.monitor.models import KIND_CPU, KIND_GPU
 from sa_home_node.proto.describe import ActionSpec
+from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_node.proto.wire import (
     ERR_UNKNOWN_ACTION,
     ERR_UNKNOWN_DST,
@@ -31,7 +32,6 @@ from sa_home_telegram.render_status import (
     render_status_full,
     render_status_summary,
 )
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.subs import Subscription
 from sa_home_telegram.ui import button
 

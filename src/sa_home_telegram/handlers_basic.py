@@ -7,12 +7,12 @@ from aiogram import F, Router, types
 from aiogram.filters import Command
 from sa_home_node import __version__
 from sa_home_node.proto.describe import ActionSpec
+from sa_home_node.proto.servicelink import ServiceLink
 
 from sa_home_telegram import commands
 from sa_home_telegram.actions import APPS_SERVICE, run_app_skill, visible_skill_actions
 from sa_home_telegram.config import BotConfig
 from sa_home_telegram.middlewares import DENIED_TEXT
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.subs import Subscription
 
 log = logging.getLogger(__name__)

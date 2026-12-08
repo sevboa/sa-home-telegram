@@ -5,13 +5,13 @@ from datetime import UTC, datetime
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, Message
+from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_node.proto.wire import Address, ProtoError, ServiceUnavailableError
 from sa_home_node.wake.peers import MONITOR_SERVICE
 
 from sa_home_telegram import actions, commands, nodeview, scanlimit, statusview, swarmview
 from sa_home_telegram.commands import Registry
 from sa_home_telegram.db import AppState
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.subs import Subscription
 from sa_home_telegram.ui import int_or, part
 

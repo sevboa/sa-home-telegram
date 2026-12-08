@@ -13,6 +13,7 @@ from aiogram.methods import GetMe
 from sa_home_node.monitor.models import PowerEvent
 from sa_home_node.plugins import ServiceContext
 from sa_home_node.proto.client import EventCallback
+from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_node.proto.wire import Envelope
 from sa_home_node.wake.ready import WakeGuard
 
@@ -36,7 +37,6 @@ from sa_home_telegram.notifier import Notifier
 from sa_home_telegram.outboxflush import OutboxFlusher
 from sa_home_telegram.retry import REQUEST_TIMEOUT_S, call_with_network_retry
 from sa_home_telegram.rights import RightsCatalog
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.setup import build_bot, build_dispatcher
 from sa_home_telegram.spec import BotSpec
 from sa_home_telegram.statusview import SERVICE_CALL_ERRORS

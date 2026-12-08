@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from sa_home_node.proto.describe import ActionSpec
+from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_node.proto.wire import (
     ERR_NEEDS_PRIVILEGE,
     Address,
@@ -12,7 +13,6 @@ from sa_home_node.proto.wire import (
 )
 
 from sa_home_telegram import commands
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.subs import Subscription
 
 APPS_SERVICE = "apps"

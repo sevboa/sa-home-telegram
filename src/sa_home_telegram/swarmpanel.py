@@ -8,6 +8,7 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sa_home_node.proto.describe import ActionSpec
+from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_node.proto.wire import ProtoError, ServiceUnavailableError
 from sa_home_node.services.periodic import PEER_ERRORS
 from sa_home_node.time import utc_now
@@ -17,7 +18,6 @@ from sa_home_telegram import commands, nodeview, swarmview
 from sa_home_telegram.actions import APPS_SERVICE, run_app_skill
 from sa_home_telegram.config import WakeConfig
 from sa_home_telegram.db import AppState
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.subs import Subscription
 from sa_home_telegram.ui import back_row, button, int_or, nav_row, part, redraw, refresh_row
 

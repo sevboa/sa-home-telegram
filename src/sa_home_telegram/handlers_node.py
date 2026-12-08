@@ -6,6 +6,7 @@ import logging
 from aiogram import F, Router
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
+from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_node.proto.wire import (
     NODE_SERVICE,
     ProtoError,
@@ -16,7 +17,6 @@ from sa_home_node.wake.peers import MONITOR_SERVICE
 
 from sa_home_telegram import actions, commands, nodeview
 from sa_home_telegram.db import AppState
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.statusview import SERVICE_CALL_ERRORS
 from sa_home_telegram.subs import Subscription
 from sa_home_telegram.ui import redraw

@@ -6,12 +6,12 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, Message
 from sa_home_node import wol
+from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_node.wake.ready import WakeGuard, wake_swarm_node_core
 
 from sa_home_telegram import commands
 from sa_home_telegram.config import WakeConfig
 from sa_home_telegram.db import AppState
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.wakestate import StateWakeCache
 
 router = Router(name="wake")

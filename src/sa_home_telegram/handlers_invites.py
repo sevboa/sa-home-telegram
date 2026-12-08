@@ -7,6 +7,7 @@ from typing import Any
 from aiogram import Bot, F, Router
 from aiogram.filters import Command, CommandObject, Filter
 from aiogram.types import CallbackQuery, Message
+from sa_home_node.proto.servicelink import ServiceLink
 
 from sa_home_telegram import commands, gateguests, guestsview
 from sa_home_telegram.book import SubscriptionBook
@@ -16,7 +17,6 @@ from sa_home_telegram.guestfile import GuestStore
 from sa_home_telegram.menu import refresh_chat_menu
 from sa_home_telegram.notifier import Notifier
 from sa_home_telegram.rights import RightsCatalog
-from sa_home_telegram.servicelink import ServiceLink
 from sa_home_telegram.subs import Subscription
 from sa_home_telegram.ui import clamp_offset, int_or, part, redraw
 
