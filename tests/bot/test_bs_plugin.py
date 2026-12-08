@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import subprocess
 import sys
+import tomllib
+from importlib.metadata import EntryPoint
+from pathlib import Path
 
-import pytest
 from sa_home_node.plugins import load_plugins
 
 from sa_home_telegram.config import BotServiceConfig, TelegramConfig
@@ -37,10 +40,15 @@ def test_plugin_not_loaded_with_empty_names():
     assert PLUGIN not in plugins
 
 
-@pytest.mark.skipif("sa_home_node.bot" in sys.modules, reason="sa_home_node.bot уже импортирован")
-def test_plugin_loaded_with_bot_name():
-    plugins = load_plugins(["bot"])
-    assert PLUGIN in plugins
+def test_pyproject_declares_bot_entry_point():
+    pyproject = tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["project"]["entry-points"]["sa_home_node.plugins"]["bot"] == "sa_home_telegram.plugin:PLUGIN"
+
+
+def test_plugin_loaded_with_bot_name(monkeypatch):
+    bot_entry_point = EntryPoint(name="bot", value="sa_home_telegram.plugin:PLUGIN", group="sa_home_node.plugins")
+    monkeypatch.setattr("sa_home_node.plugins.available", lambda: {"bot": bot_entry_point})
+    assert PLUGIN in load_plugins(["bot"])
 
 
 def test_plugin_stand_secrets():
@@ -51,7 +59,7 @@ def test_plugin_sections_contains_telegram():
     assert ("telegram", TelegramConfig) in PLUGIN.sections
 
 
-@pytest.mark.skipif("sa_home_node.bot" in sys.modules, reason="sa_home_node.bot уже импортирован")
 def test_aiogram_not_imported_without_bot_plugin():
-    load_plugins([])
-    assert "aiogram" not in sys.modules
+    probe = "import sys; from sa_home_node.plugins import load_plugins; load_plugins([]); print('aiogram' in sys.modules)"
+    completed = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=True)
+    assert completed.stdout.strip() == "False"
