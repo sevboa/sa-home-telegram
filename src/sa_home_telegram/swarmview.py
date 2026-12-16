@@ -17,6 +17,7 @@ from sa_home_node.wake.peers import NodeReport, collect_reports
 from sa_home_telegram import actions, nodelinks, nodeview
 from sa_home_telegram.commands import wake_callback
 from sa_home_telegram.db import AppState
+from sa_home_telegram.render_status import cpu_socket_index
 from sa_home_telegram.subs import Subscription
 from sa_home_telegram.ui import button
 from sa_home_telegram.wakestate import StateWakeCache
@@ -47,6 +48,25 @@ def _temp_max(monitor: dict[str, Any], kind: str) -> float | None:
         if h.get("kind") == kind and h.get("temperature_c") is not None
     ]
     return max(temps) if temps else None
+
+
+def _cpu_summary_text(monitor: dict[str, Any]) -> str | None:
+    entries = [
+        entry
+        for entry in monitor.get("health", [])
+        if entry.get("kind") == KIND_CPU and entry.get("temperature_c") is not None
+    ]
+    if not entries:
+        return None
+    by_socket: dict[int, list[float]] = {}
+    for entry in entries:
+        socket_idx = cpu_socket_index(str(entry.get("component_id", "")), str(entry.get("label", "")))
+        if socket_idx is not None:
+            by_socket.setdefault(socket_idx, []).append(float(entry["temperature_c"]))
+    if len(by_socket) > 1:
+        temps = "/".join(f"{max(by_socket[idx]):.0f}" for idx in sorted(by_socket))
+        return f"CPU {temps}°C"
+    return f"CPU {max(float(entry['temperature_c']) for entry in entries):.0f}°C"
 
 
 def _health_bucket(report: NodeReport) -> int:
@@ -92,9 +112,9 @@ def node_line(report: NodeReport) -> str:
     if report.monitor is None:
         bits.append("монитор не отвечает")
     else:
-        cpu = _temp_max(report.monitor, KIND_CPU)
-        if cpu is not None:
-            bits.append(f"CPU {cpu:.0f}°C")
+        cpu_text = _cpu_summary_text(report.monitor)
+        if cpu_text is not None:
+            bits.append(cpu_text)
         gpu = _temp_max(report.monitor, KIND_GPU)
         if gpu is not None:
             bits.append(f"GPU {gpu:.0f}°C")

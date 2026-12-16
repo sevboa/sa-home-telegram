@@ -45,3 +45,24 @@ KIT = SimpleNamespace(
 @pytest.mark.parametrize("case", DATA["cases"], ids=lambda c: c["name"])
 async def test_swarm_view_matches_prototype(case, tmp_path):
     assert await drive_swarm(case, KIT, tmp_path) == case["expected"]
+
+
+def test_node_line_multi_cpu_sockets():
+    report = NodeReport(
+        node_id="worker",
+        kind="compute",
+        alive=True,
+        left=False,
+        state={"version": "1.7.12", "services": [{"status": "running"}]},
+        monitor={
+            "health": [
+                {"component_id": "cpu:0", "kind": "cpu", "label": "CPU 0", "status": "ok", "temperature_c": 29.0},
+                {"component_id": "cpu:1", "kind": "cpu", "label": "CPU 1", "status": "ok", "temperature_c": 45.0},
+                {"component_id": "gpu:0", "kind": "gpu", "label": "GPU0", "status": "ok", "temperature_c": 22.0},
+            ],
+            "requirements": [],
+        },
+    )
+    line = swarmview.node_line(report)
+    assert "CPU 29/45°C" in line
+    assert "GPU 22°C" in line

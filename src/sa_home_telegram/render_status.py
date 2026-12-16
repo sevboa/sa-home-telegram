@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
 from html import escape
 from typing import Any
@@ -201,6 +202,42 @@ def render_disk_line(d: DiskSummary, warn_c: float, crit_c: float) -> str:
     return f"{icon}{heading}\n {d.temperature_c:.0f}°C {mood}| {usage}"
 
 
+_CPU_SOCKET_ID_RE = re.compile(r"^cpu:(\d+)(?::|$)")
+_CPU_PACKAGE_LABEL_RE = re.compile(r"^Package\s+id\s+(\d+)$", re.IGNORECASE)
+
+
+def cpu_socket_index(component_id: str, label: str) -> int | None:
+    match = _CPU_SOCKET_ID_RE.match(component_id)
+    if match:
+        return int(match.group(1))
+    label_match = _CPU_PACKAGE_LABEL_RE.match(label.strip())
+    return int(label_match.group(1)) if label_match else None
+
+
+def render_cpu_lines(cpu_states: list[HealthState], warn_c: float, crit_c: float) -> list[str]:
+    cpu = [state for state in cpu_states if state.kind == KIND_CPU]
+    if not cpu:
+        return []
+    by_socket: dict[int, list[HealthState]] = {}
+    for state in cpu:
+        socket_idx = cpu_socket_index(state.component_id, state.label)
+        if socket_idx is not None:
+            by_socket.setdefault(socket_idx, []).append(state)
+    if len(by_socket) > 1:
+        lines: list[str] = []
+        for socket_idx in sorted(by_socket):
+            group = by_socket[socket_idx]
+            hot = any(state.status == ALERTING for state in group)
+            tmax = max(state.temperature_c for state in group)
+            mood = _cpu_temp_mood(tmax, warn_c, crit_c)
+            lines.append(f"{'🔥' if hot else '✅'} CPU {socket_idx}: {tmax:.1f}°C {mood}")
+        return lines
+    hot = any(state.status == ALERTING for state in cpu)
+    tmax = max(state.temperature_c for state in cpu)
+    mood = _cpu_temp_mood(tmax, warn_c, crit_c)
+    return [f"{'🔥' if hot else '✅'} CPU: {tmax:.1f}°C {mood}"]
+
+
 def render_gpu_line(state: HealthState, warn_c: float, crit_c: float) -> str:
     label = escape(state.label)
     mood = _gpu_temp_mood(state.temperature_c, warn_c, crit_c)
@@ -229,12 +266,7 @@ def render_status_summary(
         lines.append(f"last off: {render_outage_line(last_outage)}")
 
     body: list[str] = []
-    cpu = [s for s in cpu_states if s.kind == KIND_CPU]
-    if cpu:
-        hot = any(s.status == ALERTING for s in cpu)
-        tmax = max(s.temperature_c for s in cpu)
-        mood = _cpu_temp_mood(tmax, cpu_warn_c, cpu_crit_c)
-        body.append(f"{'🔥' if hot else '✅'} CPU: {tmax:.1f}°C {mood}")
+    body.extend(render_cpu_lines(cpu_states, cpu_warn_c, cpu_crit_c))
     gpu = [s for s in gpu_states if s.kind == KIND_GPU]
     body.extend(render_gpu_line(g, gpu_warn_c, gpu_crit_c) for g in gpu)
     body.extend(render_disk_line(d, disk_warn_c, disk_crit_c) for d in disks)
