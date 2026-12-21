@@ -12,7 +12,7 @@ from sa_home_node.proto.servicelink import ServiceLink
 from sa_home_telegram import commands
 from sa_home_telegram.actions import APPS_SERVICE, run_app_skill, visible_skill_actions
 from sa_home_telegram.config import BotConfig
-from sa_home_telegram.middlewares import DENIED_TEXT
+from sa_home_telegram.middlewares import DENIED_TEXT, split_command_name
 from sa_home_telegram.subs import Subscription
 
 log = logging.getLogger(__name__)
@@ -53,6 +53,13 @@ async def cmd_skill(
 
     actions = await apps_link.actions()
     action = next((a for a in actions if a.id == action_id), None)
+    split = split_command_name(text)
+    value = None
+    if action is None and split is not None:
+        action = next((a for a in actions if a.id == split[0]), None)
+        if action is not None:
+            action_id = split[0]
+            value = split[1]
     if action is None:
         return
 
@@ -60,7 +67,7 @@ async def cmd_skill(
         await message.answer(DENIED_TEXT)
         return
 
-    result_text, markup = await run_app_skill(apps_link, subscription, action_id)
+    result_text, markup = await run_app_skill(apps_link, subscription, action_id, value)
     await message.answer(result_text, reply_markup=markup, disable_web_page_preview=True)
 
 

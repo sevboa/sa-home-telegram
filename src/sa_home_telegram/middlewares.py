@@ -63,6 +63,16 @@ def extract_command(text: str | None) -> str | None:
     return head[1:].split("@", 1)[0]
 
 
+def split_command_name(text: str | None) -> tuple[str, str] | None:
+    if not text or not text.startswith("/"):
+        return None
+    head, _, remainder = text.partition(" ")
+    name, separator, tail = head[1:].split("@", 1)[0].partition("_")
+    if not separator or not name:
+        return None
+    return name, f"{tail} {remainder}".strip()
+
+
 class SilenceGate(BaseMiddleware):
     def __init__(self, book: SubscriptionBook, gate: Gatekeeper) -> None:
         self._book = book
@@ -113,6 +123,14 @@ class AuthorizationMiddleware(BaseMiddleware):
         command = extract_command(event.text)
         if command is None or self._registry.is_universal(command):
             return await handler(event, data)
+
+        split = split_command_name(event.text)
+        if (
+            split is not None
+            and self._registry.get(command) is None
+            and self._registry.get(split[0]) is not None
+        ):
+            command = split[0]
 
         if self._registry.is_control(command):
             right = self._registry.required_right(command)
