@@ -18,7 +18,12 @@ from sa_home_telegram import (
     swarmpanel,
 )
 from sa_home_telegram.context import BotContext
-from sa_home_telegram.middlewares import AuthorizationMiddleware, CallbackAuthorizationMiddleware, SilenceGate
+from sa_home_telegram.middlewares import (
+    AuthorizationMiddleware,
+    CallbackAuthorizationMiddleware,
+    CommandRewriteMiddleware,
+    SilenceGate,
+)
 from sa_home_telegram.spec import RouterSpec
 
 EARLY_BELOW = 100
@@ -64,6 +69,7 @@ def build_dispatcher(ctx: BotContext, plugins: Sequence[Plugin]) -> Dispatcher:
     )
     guards = tuple(guard for bot_spec in specs for guard in bot_spec.callback_guards)
     dp.update.outer_middleware(SilenceGate(ctx.book, ctx.gate))
+    dp.message.outer_middleware(CommandRewriteMiddleware(ctx.registry))
     dp.message.middleware(AuthorizationMiddleware(ctx.book, ctx.registry))
     dp.callback_query.middleware(CallbackAuthorizationMiddleware(ctx.book, ctx.registry, guards))
     for bot_spec in specs:

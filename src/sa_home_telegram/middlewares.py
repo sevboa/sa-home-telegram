@@ -73,6 +73,26 @@ def split_command_name(text: str | None) -> tuple[str, str] | None:
     return name, f"{tail} {remainder}".strip()
 
 
+def split_unregistered_command_name(text: str | None, registry: commands.Registry) -> tuple[str, str] | None:
+    command = extract_command(text)
+    if command is None or registry.get(command) is not None:
+        return None
+    split = split_command_name(text)
+    if split is None or registry.get(split[0]) is None:
+        return None
+    return split
+
+
+def rewrite_command_text(text: str | None, registry: commands.Registry) -> str | None:
+    split = split_unregistered_command_name(text, registry)
+    if split is None:
+        return None
+    name, args = split
+    mention = text.partition(" ")[0].partition("@")[2]
+    head = f"/{name}@{mention}" if mention else f"/{name}"
+    return f"{head} {args}".strip()
+
+
 class SilenceGate(BaseMiddleware):
     def __init__(self, book: SubscriptionBook, gate: Gatekeeper) -> None:
         self._book = book
@@ -105,6 +125,22 @@ class SilenceGate(BaseMiddleware):
         return await handler(event, data)
 
 
+class CommandRewriteMiddleware(BaseMiddleware):
+    def __init__(self, registry: commands.Registry) -> None:
+        self._registry = registry
+
+    async def __call__(
+        self,
+        handler: Callable[[Message, dict[str, Any]], Awaitable[Any]],
+        event: Message,
+        data: dict[str, Any],
+    ) -> Any:
+        rewritten = rewrite_command_text(event.text, self._registry)
+        if rewritten is not None:
+            event = event.model_copy(update={"text": rewritten})
+        return await handler(event, data)
+
+
 class AuthorizationMiddleware(BaseMiddleware):
     def __init__(self, book: SubscriptionBook, registry: commands.Registry) -> None:
         self._book = book
@@ -124,12 +160,8 @@ class AuthorizationMiddleware(BaseMiddleware):
         if command is None or self._registry.is_universal(command):
             return await handler(event, data)
 
-        split = split_command_name(event.text)
-        if (
-            split is not None
-            and self._registry.get(command) is None
-            and self._registry.get(split[0]) is not None
-        ):
+        split = split_unregistered_command_name(event.text, self._registry)
+        if split is not None:
             command = split[0]
 
         if self._registry.is_control(command):
