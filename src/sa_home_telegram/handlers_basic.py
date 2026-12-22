@@ -49,17 +49,19 @@ async def cmd_skill(
     text = message.text
     if text is None:
         return
-    action_id = text.split(maxsplit=1)[0][1:].split("@", 1)[0]
+    command_head, *command_rest = text.split(maxsplit=1)
+    command_tail = command_rest[0] if command_rest else ""
+    action_id = command_head[1:].split("@", 1)[0]
 
     actions = await apps_link.actions()
     action = next((a for a in actions if a.id == action_id), None)
     split = split_command_name(text)
-    value = None
+    value = command_tail.strip() or None
     if action is None and split is not None:
         action = next((a for a in actions if a.id == split[0]), None)
         if action is not None:
             action_id = split[0]
-            value = split[1]
+            value = split[1] or None
     if action is None:
         return
 
