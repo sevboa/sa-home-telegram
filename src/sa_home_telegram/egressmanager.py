@@ -39,6 +39,7 @@ log = logging.getLogger(__name__)
 
 EGRESS_STATE_PATH = Path("./data/egress.json")
 NOTICE_MIN_INTERVAL_S = 10 * 60.0
+EVENT_TELEGRAM_ROUTE_CHANGED = "telegram_route_changed"
 
 
 def load_saved_state(path: Path) -> dict[str, Any] | None:
@@ -161,7 +162,7 @@ class SwitchNotices:
             text += f"\n\nМаршрут менялся ещё {self._suppressed} раз(а) с прошлого оповещения."
         self._last_sent = now
         self._suppressed = 0
-        await notify_admins(self._book, self._notifier, text)
+        await notify_admins(self._book, self._notifier, text, event_type=EVENT_TELEGRAM_ROUTE_CHANGED)
 
 
 class EgressManager:

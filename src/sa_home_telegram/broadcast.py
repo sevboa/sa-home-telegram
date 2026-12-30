@@ -33,7 +33,13 @@ async def notify_admins(
     reply_markup: Any = None,
     event_type: str | None = None,
 ) -> None:
-    subs = [sub for sub in admin_subs(book) if event_type not in sub.except_event_types]
+    admins = admin_subs(book)
+    subs = [
+        sub
+        for sub in book.all()
+        if event_type not in sub.except_event_types
+        and (sub in admins or event_type in sub.event_types)
+    ]
     await broadcast(subs, notifier, text, reply_markup=reply_markup)
 
 
